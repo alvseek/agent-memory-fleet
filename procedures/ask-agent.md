@@ -87,7 +87,7 @@ With no target, run `einherjar spawn --prompt "[structured prompt]" --theme "[th
 
 When parent warming was requested, check `einherjar ask --help` for a named start or resume, or `einherjar spawn --help` for an anonymous start. Append `--warm-parent` to the selected local command only if that help lists the flag. If the check fails or the flag is absent, run the ordinary command once. Never retry a launched worker to remove the flag. Keep the request and parent metadata out of the worker prompt.
 
-Check the same help before appending `--effort`, but do not treat a missing flag the same way. Dropping warming costs a cache miss; dropping effort changes what the worker does, so an installed client that does not list `--effort` means it needs installing from the current wheel — report that and do not start the worker without the level that was asked for.
+Check the same help before appending `--effort`, but do not treat its absence the same way. Dropping warming costs a cache miss; dropping effort changes what the worker does. So if that check fails, or the help does not list the flag, the installed client needs installing from the current wheel — report that and do not start the worker without the level that was asked for.
 
 **Waiting is not a task deadline.** For long-running work, use a completion-aware platform background task when available, following `delegate-agent`. Keep the Einherjar command blocking inside that task, and check the platform's timeout behavior: moving it to the background does not necessarily remove its time limit. Do not impose a short shell timeout merely because it is the default. Without a completion-aware task facility, use a suitable supported timeout for blocking work.
 
