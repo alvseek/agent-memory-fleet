@@ -35,7 +35,19 @@ def test_ask_agent_owns_worker_launches(procedure):
     assert "fleet's `ask-agent` procedure" in procedure
     assert "otherwise use an anonymous worker" in procedure
     assert "Handle simple fixes yourself" in procedure
-    assert "Resume the same worker if its assignment is unfinished" in procedure
+
+
+def test_unfinished_work_uses_the_cli_context_reading(procedure):
+    for phrase in (
+        "If the assignment is unfinished, resume the same worker unless",
+        "the CLI's `context:` line recommends a fresh session",
+        "start a fresh session through `ask-agent` with the selected model and identity",
+        "the remaining assignment and a short handoff of verified progress",
+        "Use the completion reading directly",
+        "An absent or unknown reading keeps the same-worker default",
+        "any further context lookup is optional",
+    ):
+        assert phrase in procedure
 
 
 def test_assignment_keeps_only_relevant_context(procedure):

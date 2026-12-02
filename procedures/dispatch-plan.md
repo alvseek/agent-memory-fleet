@@ -30,7 +30,9 @@ Resolve missing or conflicting instructions before starting the affected work.
 
    Apply rules about how you delegate yourself. Do not pass them on as instructions for the worker to delegate again. Further delegation requires an explicit instruction permitting it for that worker.
 
-4. **Supervise through completion.** Read the worker's result, inspect its changes and verification evidence, and check the plan's execution log before continuing. Resume the same worker if its assignment is unfinished. Do not overlap work on the same files or edit files a worker is changing.
+4. **Supervise through completion.** Read the worker's result, inspect its changes and verification evidence, and check the plan's execution log before continuing. Do not overlap work on the same files or edit files a worker is changing.
+
+   If the assignment is unfinished, resume the same worker unless the CLI's `context:` line recommends a fresh session. When it does, start a fresh session through `ask-agent` with the selected model and identity, if any. Give the new worker the remaining assignment and a short handoff of verified progress and relevant files. Use the completion reading directly. An absent or unknown reading keeps the same-worker default; any further context lookup is optional.
 
 5. **Continue or escalate.** Continue through the plan without routine reconfirmation. Bring blockers, unclear requirements, explicit human gates and decisions costly to reverse to [USER-NAME].
 

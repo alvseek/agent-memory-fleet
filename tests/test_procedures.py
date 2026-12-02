@@ -122,7 +122,6 @@ def test_dispatch_context_and_focused_handoff() -> None:
 def test_dispatch_supervision_and_human_gates() -> None:
     body = text("dispatch-plan")
     for phrase in (
-        "Resume the same worker if its assignment is unfinished",
         "check the plan's execution log before continuing",
         "verification evidence",
         "explicit human gates",
