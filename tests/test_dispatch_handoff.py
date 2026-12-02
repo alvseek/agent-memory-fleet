@@ -41,7 +41,7 @@ def test_unfinished_work_uses_the_cli_context_reading(procedure):
     for phrase in (
         "If the assignment is unfinished, resume the same worker unless",
         "the CLI's `context:` line recommends a fresh session",
-        "start a fresh session through `ask-agent` with the selected model and identity",
+        "start a fresh session through `ask-agent` with the selected model, effort and identity",
         "the remaining assignment and a short handoff of verified progress",
         "Use the completion reading directly",
         "An absent or unknown reading keeps the same-worker default",
@@ -73,6 +73,18 @@ def test_warming_is_a_dispatch_option_for_all_worker_turns(procedures):
     assert "Unless `--no-warm-parent` applies" in dispatch
     assert "every named start, anonymous spawn, and worker resume" in dispatch
     assert "outside the worker prompt" in dispatch
+
+
+def test_effort_is_a_dispatch_option_for_every_worker_turn(procedures):
+    dispatch = procedures["dispatch-plan"]
+    assert '[--effort "<level>"]' in dispatch
+    assert "Claude Code effort level for delegated work" in dispatch
+    assert (
+        "Carry `--effort` through `ask-agent` on every named start, anonymous spawn, and worker resume"
+        in dispatch
+    )
+    # Losing the level on a resume silently changes which worker the dispatch is continuing.
+    assert "falls back to Claude Code's own default" in dispatch
 
 
 def test_only_the_selected_client_command_receives_the_supported_flag(procedures):

@@ -42,12 +42,14 @@ Parse the argument:
 
 A name is lower-cased and hyphenated into a domain — `Software Architect` becomes `software-architect` — and that domain is what the teammate is awakened as. The client does not check a roster: the memory server is the authority on whether an agent exists, and a wrong domain fails at awakening rather than returning a polite error. When you do not know the names, `/load-fleet` reads the roster first.
 
-Also check if `$ARGUMENTS` contains `--model <value>`. If present, extract `MODEL=<value>` and strip it from the name/ref portion before resolving the target. Examples:
-- `"Backend Django --model opus"` → TARGET=`Backend Django`, MODEL=`opus`
-- `"3f8a2b1c-... --model sonnet"` → TARGET=`3f8a2b1c-...`, MODEL=`sonnet`
-- `"Backend Django"` → TARGET=`Backend Django`, MODEL=`""`
+Also check if `$ARGUMENTS` contains `--model <value>` or `--effort <level>`. Extract each as `MODEL=<value>` and `EFFORT=<level>`, and strip both from the name/ref portion before resolving the target. Examples:
+- `"Backend Django --model opus --effort high"` → TARGET=`Backend Django`, MODEL=`opus`, EFFORT=`high`
+- `"3f8a2b1c-... --model sonnet"` → TARGET=`3f8a2b1c-...`, MODEL=`sonnet`, EFFORT=`""`
+- `"Backend Django"` → TARGET=`Backend Django`, MODEL=`""`, EFFORT=`""`
 
-Without an explicit model, ordinary calls retain the existing platform defaults: the fleet's OpenCode model or Claude Code's own default. An explicit OpenCode alias must map through `EINHERJAR_MODEL_<ALIAS>` to a qualified `provider/model`; unmapped or invalid mappings fail visibly, never silently default. Carry a requested model on each resume. `/dispatch-plan` requires an explicit resolved model.
+Without an explicit model, ordinary calls retain the existing platform defaults: the fleet's OpenCode model or Claude Code's own default. An explicit OpenCode alias must map through `EINHERJAR_MODEL_<ALIAS>` to a qualified `provider/model`; unmapped or invalid mappings fail visibly, never silently default. Carry a requested model and effort on each resume. `/dispatch-plan` requires an explicit resolved model.
+
+`--effort` is Claude Code's own level, whatever its `--effort` accepts on the installed release. It is independent of the model, so a target can keep its default model and still be given one. Claude Code only: the client refuses it on an OpenCode target instead of dropping it, so do not pass it to a `ses_...` session or on a machine whose turn resolves to OpenCode.
 
 The mapping key uppercases the alias and replaces hyphens with underscores, leaving dots unchanged. Prefer a simple alias like `flash` or a qualified model. For a dotted alias in PowerShell, use the braced variable form, for example `${env:EINHERJAR_MODEL_DEEPSEEK_V4.1_FLASH} = 'opencode-go/deepseek-v4.1-flash'`.
 
@@ -78,12 +80,14 @@ For long or multiline tasks, write the structured prompt to a task file and pass
 Run the fleet client (blocking):
 
 ```bash
-einherjar ask "[Name|SessionRef]" --prompt "[structured prompt]" --theme "[theme]" [--model <value>]
+einherjar ask "[Name|SessionRef]" --prompt "[structured prompt]" --theme "[theme]" [--model <value>] [--effort <level>]
 ```
 
-With no target, run `einherjar spawn --prompt "[structured prompt]" --theme "[theme]" [--model <value>]` instead. Set the shell tool's working directory to the project.
+With no target, run `einherjar spawn --prompt "[structured prompt]" --theme "[theme]" [--model <value>] [--effort <level>]` instead. Set the shell tool's working directory to the project.
 
 When parent warming was requested, check `einherjar ask --help` for a named start or resume, or `einherjar spawn --help` for an anonymous start. Append `--warm-parent` to the selected local command only if that help lists the flag. If the check fails or the flag is absent, run the ordinary command once. Never retry a launched worker to remove the flag. Keep the request and parent metadata out of the worker prompt.
+
+Check the same help before appending `--effort`, but do not treat a missing flag the same way. Dropping warming costs a cache miss; dropping effort changes what the worker does, so an installed client that does not list `--effort` means it needs installing from the current wheel — report that and do not start the worker without the level that was asked for.
 
 **Waiting is not a task deadline.** For long-running work, use a completion-aware platform background task when available, following `delegate-agent`. Keep the Einherjar command blocking inside that task, and check the platform's timeout behavior: moving it to the background does not necessarily remove its time limit. Do not impose a short shell timeout merely because it is the default. Without a completion-aware task facility, use a suitable supported timeout for blocking work.
 

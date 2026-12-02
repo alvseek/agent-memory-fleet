@@ -6,7 +6,7 @@ Hand a task to a named or anonymous worker while retaining completion delivery t
 
 `$ARGUMENTS`
 
-- `/delegate-agent [Name|SessionRef] [--model <value>]` sends a structured task.
+- `/delegate-agent [Name|SessionRef] [--model <value>] [--effort <level>]` sends a structured task.
 - No target means plain `/spawn`, without an identity or awakening. Ask for a task only if the task itself is missing; do not ask which identity to use.
 - A UUID or `ses_...` ref resumes its owning platform's existing conversation without another awakening. A named domain creates a new awakened session.
 
@@ -18,7 +18,7 @@ Read `resource://client/install` or `read_resource("client-install")` for the ru
 
 ## 1. Resolve target and task
 
-Follow `ask-agent` for target/model resolution and the named-or-anonymous command choice. Extract `--model` before resolving a name/ref. Use a qualified OpenCode `provider/model` or a configured alias; an unresolved explicit model fails rather than silently using a default.
+Follow `ask-agent` for target, model and effort resolution and the named-or-anonymous command choice. Extract `--model` and `--effort` before resolving a name/ref. Use a qualified OpenCode `provider/model` or a configured alias; an unresolved explicit model fails rather than silently using a default. `--effort` belongs to a Claude Code target, and the client refuses it on an OpenCode one rather than dropping it.
 
 Use a structured task file containing:
 
@@ -44,13 +44,13 @@ For long or multiline tasks, pass a short single-line prompt naming the full tas
 Choose a blocking command:
 
 ```sh
-einherjar ask "<Name|SessionRef>" --prompt "Read the complete task at <absolute task path> and follow it." --theme "<theme>" [--model <value>]
+einherjar ask "<Name|SessionRef>" --prompt "Read the complete task at <absolute task path> and follow it." --theme "<theme>" [--model <value>] [--effort <level>]
 ```
 
 With no target, use the anonymous command:
 
 ```sh
-einherjar spawn --prompt "Read the complete task at <absolute task path> and follow it." --theme "<theme>" [--model <value>]
+einherjar spawn --prompt "Read the complete task at <absolute task path> and follow it." --theme "<theme>" [--model <value>] [--effort <level>]
 ```
 
 Follow `ask-agent` Step 3's waiting guidance when choosing task timeouts. Run the blocking command in the project's working directory through the invoking platform's completion-aware background shell tool:
@@ -69,7 +69,7 @@ On the completion notification, read the current command output: success returns
 
 If output is retained in a file, read the necessary result from that file without ingesting a raw event stream. Local `einherjar result <ref>` and `result <ref> --full` read historical output, not current running state. A legacy `.result.md` may be older than the latest blocking resume; judge the current turn by its command result.
 
-To continue, use blocking `einherjar ask <SessionRef>` through the same platform task mechanism. Keep an explicit model on continuations. Do not run overlapping turns against the same ref.
+To continue, use blocking `einherjar ask <SessionRef>` through the same platform task mechanism. Keep an explicit model, and any effort level that was asked for, on continuations. Do not run overlapping turns against the same ref.
 
 On timeout, interruption or missing completion, follow `ask-agent` Step 4's recovery guidance before sending another turn. Stale/missing registry tracking is not proof a turn failed. A registry 401 never warrants repeating completed work.
 

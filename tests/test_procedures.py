@@ -53,6 +53,24 @@ def test_no_target_is_anonymous_not_an_identity_question(name: str) -> None:
     assert "SessionRef" in body
 
 
+def test_effort_reaches_the_procedures_that_set_it() -> None:
+    """The flag is unreachable if only the binary knows it: these procedures are the entry point."""
+    ask = text("ask-agent")
+    assert "--effort <level>" in ask
+    assert "Carry a requested model and effort on each resume" in ask
+    # An older installed client that lacks the flag must stop the start, not silently drop the level:
+    # dropping warming costs a cache miss, dropping effort changes what the worker does.
+    assert "do not start the worker without the level" in ask
+
+    delegate = text("delegate-agent")
+    assert "--effort <level>" in delegate
+    assert "effort level that was asked for" in delegate
+
+    dispatch = text("dispatch-plan")
+    assert '--effort "<level>"' in dispatch
+    assert "named start, anonymous spawn, and worker resume" in dispatch
+
+
 def test_spawn_is_anonymous_and_resumable() -> None:
     body = text("spawn")
     for phrase in (
