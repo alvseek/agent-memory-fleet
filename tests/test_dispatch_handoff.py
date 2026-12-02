@@ -80,9 +80,9 @@ def test_effort_is_a_dispatch_option_for_every_worker_turn(procedures):
     assert '[--effort "<level>"]' in dispatch
     assert "Claude Code effort level for delegated work" in dispatch
     assert (
-        "Carry `--effort` through `ask-agent` on every named start, anonymous spawn, and worker resume"
-        in dispatch
-    )
+        "Carry `--effort` through `ask-agent` on every named start, anonymous spawn, "
+        "and worker resume"
+    ) in dispatch
     # Losing the level on a resume silently changes which worker the dispatch is continuing.
     assert "falls back to Claude Code's own default" in dispatch
 

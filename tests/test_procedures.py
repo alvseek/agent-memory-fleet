@@ -58,7 +58,7 @@ def test_effort_reaches_the_procedures_that_set_it() -> None:
     ask = text("ask-agent")
     assert "--effort <level>" in ask
     assert "Carry a requested model and effort on each resume" in ask
-    # An older installed client that lacks the flag must stop the start, not silently drop the level:
+    # An older client that lacks the flag must stop the start, not silently drop the level:
     # dropping warming costs a cache miss, dropping effort changes what the worker does.
     assert "do not start the worker without the level" in ask
 
