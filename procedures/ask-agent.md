@@ -33,6 +33,8 @@ An omitted target is not an error and does not prompt for an identity. Follow `s
 
 ### Step 1: Resolve Target
 
+If `dispatch-plan` requested `--warm-parent`, remove it from the target and keep it as a separate option for the local command. The explicit `--model` still selects the worker. Ordinary consults do not request warming.
+
 Parse the argument:
 - If no identity or session ref was supplied, use anonymous spawn with no awakening.
 - If it is a session ref, this is a **resume**. A UUID (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`) is a Claude Code session; a `ses_...` value is an OpenCode session. The ref's own shape decides which platform the turn goes to.
@@ -80,6 +82,8 @@ einherjar ask "[Name|SessionRef]" --prompt "[structured prompt]" --theme "[theme
 ```
 
 With no target, run `einherjar spawn --prompt "[structured prompt]" --theme "[theme]" [--model <value>]` instead. Set the shell tool's working directory to the project.
+
+When parent warming was requested, check `einherjar ask --help` for a named start or resume, or `einherjar spawn --help` for an anonymous start. Append `--warm-parent` to the selected local command only if that help lists the flag. If the check fails or the flag is absent, run the ordinary command once. Never retry a launched worker to remove the flag. Keep the request and parent metadata out of the worker prompt.
 
 **Waiting is not a task deadline.** For long-running work, use a completion-aware platform background task when available, following `delegate-agent`. Keep the Einherjar command blocking inside that task, and check the platform's timeout behavior: moving it to the background does not necessarily remove its time limit. Do not impose a short shell timeout merely because it is the default. Without a completion-aware task facility, use a suitable supported timeout for blocking work.
 

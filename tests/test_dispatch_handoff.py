@@ -9,13 +9,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(params=["authored", "compiled"])
-def procedure(request, tmp_path):
+def procedures(request, tmp_path):
+    names = ("dispatch-plan", "ask-agent")
     if request.param == "authored":
-        return (ROOT / "procedures" / "dispatch-plan.md").read_text(encoding="utf-8")
+        return {
+            name: (ROOT / "procedures" / f"{name}.md").read_text(encoding="utf-8") for name in names
+        }
     reports = cc.compile_all(ROOT, tmp_path, verbose=False)
-    return next(r for r in reports if r.name == "dispatch-plan").out_path.read_text(
-        encoding="utf-8"
-    )
+    return {r.name: r.out_path.read_text(encoding="utf-8") for r in reports if r.name in names}
+
+
+@pytest.fixture
+def procedure(procedures):
+    return procedures["dispatch-plan"]
 
 
 def test_plan_wizard_and_implementation_procedure_are_loaded(procedure):
@@ -46,3 +52,27 @@ def test_delegation_rules_do_not_recursively_propagate(procedure):
         "Further delegation requires an explicit instruction permitting it for that worker"
         in procedure
     )
+
+
+def test_warming_is_a_dispatch_option_for_all_worker_turns(procedures):
+    dispatch = procedures["dispatch-plan"]
+    assert "[--no-warm-parent]" in dispatch
+    assert "including resumed worker turns" in dispatch
+    assert "Unless `--no-warm-parent` applies" in dispatch
+    assert "every named start, anonymous spawn, and worker resume" in dispatch
+    assert "outside the worker prompt" in dispatch
+
+
+def test_only_the_selected_client_command_receives_the_supported_flag(procedures):
+    ask = procedures["ask-agent"]
+    for phrase in (
+        "Ordinary consults do not request warming",
+        "`--model` still selects the worker",
+        "`einherjar ask --help` for a named start or resume",
+        "`einherjar spawn --help` for an anonymous start",
+        "only if that help lists the flag",
+        "run the ordinary command once",
+        "Never retry a launched worker to remove the flag",
+        "Keep the request and parent metadata out of the worker prompt",
+    ):
+        assert phrase in ask
