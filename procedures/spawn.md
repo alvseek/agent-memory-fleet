@@ -38,7 +38,7 @@ For a long or multiline task, write a task file and pass a short single-line pro
 ## 2. Execute one blocking turn
 
 ```sh
-einherjar spawn --prompt "Read the complete task at <absolute task path> and follow it exactly." --theme "<theme>" [--model <value>]
+einherjar spawn --prompt "Read the complete task at <absolute task path> and follow it exactly." --theme "<theme>" [--model <value>] [--worker <file>]
 ```
 
 Set the shell tool's working directory to the project. The platform is detected from the environment; `EINHERJAR_PLATFORM=claude|opencode` overrides it. OpenCode uses `ses_...` refs; Claude Code uses UUID refs.
@@ -48,6 +48,8 @@ Ordinary omitted-model calls keep existing defaults (the fleet's OpenCode model,
 Alias keys use uppercase with hyphens changed to underscores; dots remain. Prefer a portable short alias such as `flash`. PowerShell needs braces around a dotted variable name: `${env:EINHERJAR_MODEL_DEEPSEEK_V4.1_FLASH} = 'opencode-go/deepseek-v4.1-flash'`. Passing the qualified model avoids alias setup entirely.
 
 The client waits for the runner. Success then prints the ref, envelope (platform, status, bytes, timings and output path) and reply, and appends the same log on disk. A failure returns a nonzero exit and error. Do not expect the worker ref to stream before the blocking runner finishes.
+
+`--worker <file>` starts a Claude Code worker with only the tools, commands, connectors and instructions in a JSON definition; the client's README describes its fields. If `einherjar spawn --help` does not list it, report that the client needs updating; do not start a full session instead.
 
 For parallel work, follow `delegate-agent`: run this same blocking command in OpenCode's `shell(background: true)` or a notification-capable Claude Code background Bash/PowerShell task. The platform reports completion to the invoking session. Without that facility, stay blocking with a suitable supported timeout. Never use client detachment, shell `&`, sleep or polling to fake notification. The removed CLI `spawn --background` is not an available mode.
 
@@ -65,10 +67,10 @@ These read historical output. `result` prefers a legacy `<ref>.result.md` envelo
 ## 4. Continue the same session
 
 ```sh
-einherjar ask <SessionRef> --prompt "<next request>" --theme "<theme>" [--model <same-value>]
+einherjar ask <SessionRef> --prompt "<next request>" --theme "<theme>" [--model <same-value>] [--worker <file>]
 ```
 
-A ref resumes without awakening. A name would start a different identity session. Preserve the explicitly chosen model and use the same completion-safe execution mechanism on each turn.
+A ref resumes without awakening. A name would start a different identity session. Preserve the explicitly chosen model, pass the same `--worker` file on every turn of a worker started from one (the client refuses to resume it without the file), and use the same completion-safe execution mechanism on each turn.
 
 Do not run overlapping turns against one ref. After timeout, interruption, cancellation or missing output, inspect the existing platform task/session and plan before retrying; absence of output does not establish that the worker stopped. Do not promise notification survives closing the invoking session.
 

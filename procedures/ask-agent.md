@@ -53,6 +53,8 @@ Without an explicit model, ordinary calls retain the existing platform defaults:
 
 The mapping key uppercases the alias and replaces hyphens with underscores, leaving dots unchanged. Prefer a simple alias like `flash` or a qualified model. For a dotted alias in PowerShell, use the braced variable form, for example `${env:EINHERJAR_MODEL_DEEPSEEK_V4.1_FLASH} = 'opencode-go/deepseek-v4.1-flash'`.
 
+`--worker <file>` names a Claude Code worker definition. Extract it the same way. It applies to an anonymous start or a Claude Code session ref, never to an agent name or a `ses_...` ref; the client refuses those. Carry it on every resume. An explicit `--model` or `--effort` wins over the file.
+
 ### Step 2: Construct Structured Prompt
 
 Fill this template based on the current task context. All fields are required:
@@ -80,14 +82,14 @@ For long or multiline tasks, write the structured prompt to a task file and pass
 Run the fleet client (blocking):
 
 ```bash
-einherjar ask "[Name|SessionRef]" --prompt "[structured prompt]" --theme "[theme]" [--model <value>] [--effort <level>]
+einherjar ask "[Name|SessionRef]" --prompt "[structured prompt]" --theme "[theme]" [--model <value>] [--effort <level>] [--worker <file>]
 ```
 
-With no target, run `einherjar spawn --prompt "[structured prompt]" --theme "[theme]" [--model <value>] [--effort <level>]` instead. Set the shell tool's working directory to the project.
+With no target, run `einherjar spawn --prompt "[structured prompt]" --theme "[theme]" [--model <value>] [--effort <level>] [--worker <file>]` instead. Set the shell tool's working directory to the project.
 
 When parent warming was requested, check `einherjar ask --help` for a named start or resume, or `einherjar spawn --help` for an anonymous start. Append `--warm-parent` to the selected local command only if that help lists the flag. If the check fails or the flag is absent, run the ordinary command once. Never retry a launched worker to remove the flag. Keep the request and parent metadata out of the worker prompt.
 
-Check the same help before appending `--effort`, but do not treat its absence the same way. Dropping warming costs a cache miss; dropping effort changes what the worker does. So if that check fails, or the help does not list the flag, the installed client needs installing from the current wheel — report that and do not start the worker without the level that was asked for.
+Check the same help before appending `--effort`, but do not treat its absence the same way. Dropping warming costs a cache miss; dropping effort changes what the worker does. So if that check fails, or the help does not list the flag, the installed client needs installing from the current wheel — report that and do not start the worker without the level that was asked for. The same holds for `--worker`: without it the worker would be a full session.
 
 **Waiting is not a task deadline.** For long-running work, use a completion-aware platform background task when available, following `delegate-agent`. Keep the Einherjar command blocking inside that task, and check the platform's timeout behavior: moving it to the background does not necessarily remove its time limit. Do not impose a short shell timeout merely because it is the default. Without a completion-aware task facility, use a suitable supported timeout for blocking work.
 

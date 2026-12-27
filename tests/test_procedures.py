@@ -71,6 +71,16 @@ def test_effort_reaches_the_procedures_that_set_it() -> None:
     assert "named start, anonymous spawn, and worker resume" in dispatch
 
 
+@pytest.mark.parametrize("name", ["ask-agent", "delegate-agent", "spawn"])
+def test_a_worker_definition_reaches_the_start_and_every_resume(name: str) -> None:
+    """A resume without the definition would turn a lean worker into a full session."""
+    body = text(name)
+    starts = [line for line in body.splitlines() if "einherjar spawn --prompt" in line]
+    resumes = [line for line in body.splitlines() if line.startswith("einherjar ask ")]
+    assert starts and all("[--worker <file>]" in line for line in starts)
+    assert resumes and all("[--worker <file>]" in line for line in resumes)
+
+
 def test_spawn_is_anonymous_and_resumable() -> None:
     body = text("spawn")
     for phrase in (
