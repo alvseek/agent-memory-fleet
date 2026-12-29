@@ -47,7 +47,8 @@ Report the roster and the fleet commands:
   - `einherjar spawn --prompt ...` - a fresh anonymous blocking session with no fleet awakening
   - `/dispatch-plan plan.md rules.md` - supervise an approved plan on the selected model until completion or a human gate
   - `einherjar sessions [--status active|completed|failed]` - the consults this machine has recorded, and how each ended
-  - `einherjar wrap-up <ref>` - conclude a teammate's session on purpose, saving its memory
+  - `einherjar wrap-up <ref>` - let a teammate save its memory now; no commit or push
+  - `/close-worker <ref>` - let a teammate commit and push its own work, save its memory and close
   - `/setup-fleet` - the served prompt that defines the team (once per project)
 
 Running one of those needs two things on the machine: `einherjar` on `PATH`, installed from the wheel this server serves as `resource://client/install` (or `read_resource("client-install")`) reports, and a sign-in from `einherjar login`.

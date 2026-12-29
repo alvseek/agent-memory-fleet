@@ -37,4 +37,4 @@ This stays in the same conversation. A new `shared-worker` task puts that conver
 
 ## Ending
 
-Nothing has to be closed. It closes after an hour without work, and saves no memories. To close it now, follow `close-worker`.
+Nothing has to be closed. It closes after an hour without work, saves no memories, and commits and pushes nothing. To close it now, follow `close-worker`.

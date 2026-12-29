@@ -144,12 +144,12 @@ A yes to a folder holds until the worker is closed. A yes to a command holds for
 
 When the turn returns, its row is closed `completed`, or `failed` with the harness's error attached.
 
-A Claude Code worker stays open. When its task is finished and the user is satisfied, close it with `/close-worker`, which saves the agent's memory first. A worker that nobody uses saves and closes by itself after an hour.
+A Claude Code worker stays open. When its task is finished and the user is satisfied, close it with `/close-worker`: the agent first commits and pushes its own work and saves its memory. A worker that nobody uses closes by itself after an hour. It then saves its memory only and pushes nothing; `einherjar workers` names what was left in its folder.
 
 Two commands cover the rest:
 
 - **`einherjar sessions [--status active|completed|failed] [--project <name>]`** lists your recorded consults, one line each as ref, platform, status, theme, machine label. An empty list is a normal answer and prints `no recorded consults`.
-- **`einherjar wrap-up <ref>`** lets that teammate save its memory now and leaves it open, for example between two tasks. It is recorded as its own row themed `wrap-up`.
+- **`einherjar wrap-up <ref>`** lets that teammate save its memory now and leaves it open, for example between two tasks. It commits and pushes nothing. It is recorded as its own row themed `wrap-up`.
 
 Do not request identity memory wrap-up for an anonymous spawned session. Keep any explicit human approval or STOP gate in the assigned task.
 

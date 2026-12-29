@@ -80,6 +80,6 @@ Do not run overlapping turns against one ref. After timeout, interruption, cance
 
 A successful turn is not a memory wrap-up. The registry row is closed `completed` when the process succeeds, or `failed` on error; a tracking failure buffers changes. This means the process ended, not that anything was remembered.
 
-A Claude Code worker stays open for an hour after its last work. Close it earlier with `/close-worker` when its task is finished.
+A Claude Code worker stays open for an hour after its last work. Close it earlier with `/close-worker` when its task is finished. Closing commits and pushes nothing for it: its files stay for whoever reviews them.
 
 An anonymous worker has no presumed teammate memory and never saves any. Do not use `einherjar wrap-up <ref>` to assign it an identity or imply memory was saved. Keep its deliverables as ordinary project artifacts. Preserve any human approval/STOP gate in the task.
