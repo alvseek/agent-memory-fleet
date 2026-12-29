@@ -118,13 +118,19 @@ status:     asks for permission, and waits
 question:   Write: C:/Work/other/login.ts
 reason:     Path is outside allowed working directories
 folder:     C:/Work/other
-answer:     einherjar allow <SessionRef>   or   einherjar deny <SessionRef> "<reason>"
+behind it:  2 more, shown once this is answered
+answer:     einherjar allow <SessionRef> <Question>   or   einherjar deny <SessionRef> <Question> "<reason>"
 ```
+
+`<Question>` is the id of this one question. A worker can have several open at once; they are shown one after the other, and the line `behind it` is there only when more wait.
+
+This is so from client 0.7.0. When the line `answer:` names no id, the installed client is older: it shows only one of several open questions, and a yes can then reach another one than the one you read. Say so, and that the client needs an update.
 
 The worker waits, without a limit. Nothing counts as a yes but `allow`. It asks before it touches a folder outside its own, and before commands such as push, deploy, publish, delete and database changes.
 
-1. **Decide.** Say yes yourself only when the user's request clearly includes it. Bring everything else to the user, and everything that is hard to undo: run `einherjar ask-user <SessionRef>`, then ask them, one question at a time and with the worker's name.
-2. **Answer** with `einherjar allow <SessionRef>` or `einherjar deny <SessionRef> "<reason>"`. Like `ask`, both wait for what the worker says next, so run them the same way.
+1. **Decide.** Say yes yourself only when the user's request clearly includes it. Bring everything else to the user, and everything that is hard to undo: run `einherjar ask-user <SessionRef> <Question>`, then ask them, one question at a time and with the worker's name.
+2. **Answer** with `einherjar allow <SessionRef> <Question>` or `einherjar deny <SessionRef> <Question> "<reason>"`, as the question names them. Like `ask`, both wait for what the worker says next, so run them the same way. That can be the next question: decide it by itself, since a yes covers only the one that was shown.
+3. **Refused, nothing was answered**: that question is no longer the open one. Run `einherjar wait <SessionRef>` and decide what it shows. Never repeat a yes with a new id unread.
 
 A yes to a folder holds until the worker is closed. A yes to a command holds for that one time.
 
