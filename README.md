@@ -53,7 +53,7 @@ CLI `delegate` and `spawn --background` have been removed. Migrate scripts to bl
 - [ADR-002: The fleet data boundary](docs/adr/2026-10-21-fleet-data-boundary.md)
 - [ADR-003: The fleet layer is served, not installed](docs/adr/2026-10-21-fleet-served-layer.md)
 - [ADR-004: The invoking platform owns completion delivery](docs/adr/2026-11-15-platform-owned-completion.md) — supersedes ADR-001's client-detachment decision only.
-- [The plan that built it](plans/2026-10-20-agent-memory-fleet-fleet-delivery.md)
+- [The plan that built it](plans/completed/2026-10-20-agent-memory-fleet-fleet-delivery.md)
 
 ## License
 

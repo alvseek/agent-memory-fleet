@@ -52,4 +52,4 @@ A fleet session is identified by its machine and its platform reference, stored 
 
 ---
 
-**Full context**: [High Wizard plan](../../plans/2026-10-20-agent-memory-fleet-fleet-delivery.md)
+**Full context**: [High Wizard plan](../../plans/completed/2026-10-20-agent-memory-fleet-fleet-delivery.md)
