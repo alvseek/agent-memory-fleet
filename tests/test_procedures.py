@@ -6,7 +6,16 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCEDURES = ROOT / "procedures"
-EXPECTED = {"ask-agent", "delegate-agent", "spawn", "dispatch-plan", "load-fleet", "setup-fleet"}
+EXPECTED = {
+    "ask-agent",
+    "close-worker",
+    "delegate-agent",
+    "dispatch-plan",
+    "load-fleet",
+    "setup-fleet",
+    "shared-worker",
+    "spawn",
+}
 CLIENT_PROCEDURES = ["ask-agent", "delegate-agent", "spawn", "dispatch-plan"]
 
 
@@ -119,12 +128,21 @@ def test_dispatch_inputs_and_precedence() -> None:
         assert phrase in body
 
 
+def test_an_open_worker_is_explained_once_and_linked() -> None:
+    title = "What an open worker can answer"
+    assert text("ask-agent").count(f"### {title}") == 1
+    for name in ("spawn", "delegate-agent", "shared-worker"):
+        assert title in text(name)
+    for command in ("allow", "deny", "ask-user", "stop", "wait", "read"):
+        assert f"einherjar {command} <SessionRef>" in text("ask-agent")
+
+
 def test_waiting_and_recovery_guidance_is_owned_by_ask_agent() -> None:
     ask = text("ask-agent")
     assert "Waiting is not a task deadline" in ask
     assert "moving it to the background does not necessarily remove its time limit" in ask
     assert "Do not impose a short shell timeout merely because it is the default" in ask
-    assert "A killed Einherjar process or timed-out wait request" in ask
+    assert "a killed Einherjar process or timed-out wait request" in ask
     assert "recover its result before sending another turn" in ask
     assert "independent of the shell timeout" in ask
     delegate = text("delegate-agent")

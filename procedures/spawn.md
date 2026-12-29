@@ -1,6 +1,6 @@
 # Spawn
 
-Start a fresh anonymous worker: no fleet agent name, no awakening and no presumed memory identity. The client runs one blocking turn, records its outcome and returns the reply. Parallel work uses the invoking platform's completion-aware task facility, not an independent detached child.
+Start a fresh anonymous worker: no fleet agent name, no awakening and no presumed memory identity. The client runs one blocking turn, records its outcome and returns the reply. A Claude Code worker stays open for the next message. For a quick task, `/shared-worker` starts faster. Parallel work uses the invoking platform's completion-aware task facility, not an independent detached child.
 
 ## Before starting
 
@@ -38,10 +38,10 @@ For a long or multiline task, write a task file and pass a short single-line pro
 ## 2. Execute one blocking turn
 
 ```sh
-einherjar spawn --prompt "Read the complete task at <absolute task path> and follow it exactly." --theme "<theme>" [--model <value>] [--worker <file>]
+einherjar spawn --prompt "Read the complete task at <absolute task path> and follow it exactly." --theme "<theme>" [--folder <path>] [--model <value>] [--worker <file>]
 ```
 
-Set the shell tool's working directory to the project. The platform is detected from the environment; `EINHERJAR_PLATFORM=claude|opencode` overrides it. OpenCode uses `ses_...` refs; Claude Code uses UUID refs.
+Set the shell tool's working directory to the project, or name it with `--folder` (Claude Code only). The platform is detected from the environment; `EINHERJAR_PLATFORM=claude|opencode` overrides it. OpenCode uses `ses_...` refs; Claude Code uses UUID refs.
 
 Ordinary omitted-model calls keep existing defaults (the fleet's OpenCode model, or Claude Code's default). An explicit OpenCode alias must resolve via `EINHERJAR_MODEL_<ALIAS>` to `provider/model`; an unmapped alias is refused, not silently dropped. Use a qualified model when specificity matters. `/dispatch-plan` requires an explicit resolved model.
 
@@ -54,6 +54,8 @@ The client waits for the runner. Success then prints the ref, envelope (platform
 For parallel work, follow `delegate-agent`: run this same blocking command in OpenCode's `shell(background: true)` or a notification-capable Claude Code background Bash/PowerShell task. The platform reports completion to the invoking session. Without that facility, stay blocking with a suitable supported timeout. Never use client detachment, shell `&`, sleep or polling to fake notification. The removed CLI `spawn --background` is not an available mode.
 
 ## 3. Read and verify the result
+
+A Claude Code worker can also return a question. Follow "What an open worker can answer" in `ask-agent`.
 
 Use the current command result, or the platform's completion output/file, to read the latest turn. Process completion is not proof the task is complete: check its expected output and verification evidence.
 
@@ -78,4 +80,6 @@ Do not run overlapping turns against one ref. After timeout, interruption, cance
 
 A successful turn is not a memory wrap-up. The registry row is closed `completed` when the process succeeds, or `failed` on error; a tracking failure buffers changes. This means the process ended, not that anything was remembered.
 
-An anonymous worker has no presumed teammate memory. Do not use `einherjar wrap-up <ref>` to assign it an identity or imply memory was saved. Keep its deliverables as ordinary project artifacts. Preserve any human approval/STOP gate in the task.
+A Claude Code worker stays open for an hour after its last work. Close it earlier with `/close-worker` when its task is finished.
+
+An anonymous worker has no presumed teammate memory and never saves any. Do not use `einherjar wrap-up <ref>` to assign it an identity or imply memory was saved. Keep its deliverables as ordinary project artifacts. Preserve any human approval/STOP gate in the task.

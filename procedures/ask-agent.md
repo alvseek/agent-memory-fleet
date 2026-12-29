@@ -91,6 +91,13 @@ When parent warming was requested, check `einherjar ask --help` for a named star
 
 Check the same help before appending `--effort`, but do not treat its absence the same way. Dropping warming costs a cache miss; dropping effort changes what the worker does. So if that check fails, or the help does not list the flag, the installed client needs installing from the current wheel — report that and do not start the worker without the level that was asked for. The same holds for `--worker`: without it the worker would be a full session.
 
+**Claude Code workers stay open.** Each has its own Claude, which waits after an answer and takes the next message at once. From client 0.5.0, `ask` and `spawn` also take:
+
+- `--folder <path>`: where the worker may read and write. Left out, it is the current folder. On a session ref it moves the worker there, with its conversation; it then has to ask for the old folder.
+- `--interrupt` (`ask` with a ref): the new prompt takes the place of what the worker is doing. Without it, a message to a busy worker is refused.
+
+OpenCode workers have neither: they run once for each message.
+
 **Waiting is not a task deadline.** For long-running work, use a completion-aware platform background task when available, following `delegate-agent`. Keep the Einherjar command blocking inside that task, and check the platform's timeout behavior: moving it to the background does not necessarily remove its time limit. Do not impose a short shell timeout merely because it is the default. Without a completion-aware task facility, use a suitable supported timeout for blocking work.
 
 The client records the turn then runs it; when execution returns, success prints the session ref, envelope (platform, status, byte count, timings and log path) and reply. The ref is not streamed before the blocking runner returns. Failure is reported as an error; a registry outage buffers tracking without stopping work. Use a short stable theme; on OpenCode it also titles a new session.
@@ -101,16 +108,48 @@ Use the target agent's response to continue your work, and keep the ref from the
 
 Use the current command result to judge this turn. `result` prefers a historical envelope if present and otherwise reads the reply log; an old envelope can predate a later blocking resume. Do not run overlapping turns against one ref. Process success alone does not establish task completion.
 
-**If waiting is interrupted, recover before resuming.** A killed Einherjar process or timed-out wait request does not prove the worker stopped. Inspect the existing worker session and recover its result before sending another turn. A recovery request may have its own timeout, independent of the shell timeout; increasing the shell timeout alone does not extend that request's limit.
+### What an open worker can answer
+
+The command also returns, with exit code 0, when the worker **asks for permission** or was **interrupted**. A question looks like this:
+
+```
+ref:        <SessionRef>
+status:     asks for permission, and waits
+question:   Write: C:/Work/other/login.ts
+reason:     Path is outside allowed working directories
+folder:     C:/Work/other
+answer:     einherjar allow <SessionRef>   or   einherjar deny <SessionRef> "<reason>"
+```
+
+The worker waits, without a limit. Nothing counts as a yes but `allow`. It asks before it touches a folder outside its own, and before commands such as push, deploy, publish, delete and database changes.
+
+1. **Decide.** Say yes yourself only when the user's request clearly includes it. Bring everything else to the user, and everything that is hard to undo: run `einherjar ask-user <SessionRef>`, then ask them, one question at a time and with the worker's name.
+2. **Answer** with `einherjar allow <SessionRef>` or `einherjar deny <SessionRef> "<reason>"`. Like `ask`, both wait for what the worker says next, so run them the same way.
+
+A yes to a folder holds until the worker is closed. A yes to a command holds for that one time.
+
+| To | Run |
+|---|---|
+| See this machine's workers, their tasks and questions | `einherjar workers` |
+| Give a busy worker another instruction | `einherjar ask <SessionRef> --interrupt --prompt "..."` |
+| Stop one worker, or all; they stay open | `einherjar stop <SessionRef>`, `einherjar stop --all` |
+| Wait again after your waiting was cut off | `einherjar wait <SessionRef>` |
+| Read a worker's conversation | `einherjar read <SessionRef>` |
+
+**Continue or start new.** Continue an unfinished task with its ref, also when the worker is closed. Start a new worker for a new task, and for one that was finished and saved. "Ask the same one" from the user always continues.
+
+**If waiting is interrupted, recover before resuming.** An open Claude Code worker goes on when the command that waits for it ends: `einherjar workers` shows its state, and `einherjar wait <SessionRef>` gets its answer. On OpenCode, a killed Einherjar process or timed-out wait request does not prove the worker stopped. Inspect the existing worker session and recover its result before sending another turn. A recovery request may have its own timeout, independent of the shell timeout; increasing the shell timeout alone does not extend that request's limit.
 
 ## Ending the Session
 
-A blocking consult ends itself: when the turn returns, the row is closed `completed`, or `failed` with the harness's error attached. There is nothing to clean up after a successful `/ask-agent`, and no follow-up command is owed.
+When the turn returns, its row is closed `completed`, or `failed` with the harness's error attached.
 
-Two commands cover everything after that:
+A Claude Code worker stays open. When its task is finished and the user is satisfied, close it with `/close-worker`, which saves the agent's memory first. A worker that nobody uses saves and closes by itself after an hour.
+
+Two commands cover the rest:
 
 - **`einherjar sessions [--status active|completed|failed] [--project <name>]`** lists your recorded consults, one line each as ref, platform, status, theme, machine label. An empty list is a normal answer and prints `no recorded consults`.
-- **`einherjar wrap-up <ref>`** concludes a session on purpose. It resumes that teammate with a wrap-up instruction, records that turn as its own row themed `wrap-up`, and closes it. Reach for it when the teammate's own memory should be saved, not merely to tidy the list — the earlier row already reflects what happened.
+- **`einherjar wrap-up <ref>`** lets that teammate save its memory now and leaves it open, for example between two tasks. It is recorded as its own row themed `wrap-up`.
 
 Do not request identity memory wrap-up for an anonymous spawned session. Keep any explicit human approval or STOP gate in the assigned task.
 

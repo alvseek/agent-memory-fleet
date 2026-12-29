@@ -8,7 +8,7 @@ This repo is a member of the agent-memory family: Munnin is the memory core, Her
 
 ## Contents
 
-- **`procedures/`**: `ask-agent`, `delegate-agent`, `spawn`, `dispatch-plan`, `load-fleet`, `setup-fleet`
+- **`procedures/`**: `ask-agent`, `delegate-agent`, `spawn`, `shared-worker`, `close-worker`, `dispatch-plan`, `load-fleet`, `setup-fleet`
 - **`templates/`**: `fleet-agents-template.md`
 - **`setup-scripts/compile-procedures.py`**: the compiler, kept as **CI validation**. It inlines any component reference and fails a build on an unresolved template; the served text is compared against its output.
 

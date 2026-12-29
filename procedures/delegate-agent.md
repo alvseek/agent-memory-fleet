@@ -65,6 +65,8 @@ Keep the platform task handle. Continue independent work while it runs, or end t
 
 ## 3. Receive and inspect completion
 
+The command also ends when a Claude Code worker asks for permission. Follow "What an open worker can answer" in `ask-agent`; `allow` and `deny` wait for the worker again, so run them through the same task facility. The same section tells how to redirect, stop and wait for an open worker.
+
 On the completion notification, read the current command output: success returns the worker ref followed by its envelope and reply; failure returns an error. Keep the worker ref separately from the platform task handle. A successful turn is not proof the requested deliverable is finished: check its acceptance criteria and evidence.
 
 If output is retained in a file, read the necessary result from that file without ingesting a raw event stream. Local `einherjar result <ref>` and `result <ref> --full` read historical output, not current running state. A legacy `.result.md` may be older than the latest blocking resume; judge the current turn by its command result.
@@ -77,4 +79,4 @@ On timeout, interruption or missing completion, follow `ask-agent` Step 4's reco
 
 The blocking turn closes its registry row `completed` or `failed`; a tracking outage buffers updates. That status describes the process, not saved memory or accepted task completion.
 
-`einherjar sessions` lists recorded turns. Only explicitly request `einherjar wrap-up <ref>` for a named agent whose own memory should be saved. Anonymous spawn has no presumed fleet memory and must not be wrapped up as an identity. Completion delivery depends on the invoking platform session remaining available; do not promise a notification survives its closure.
+`einherjar sessions` lists recorded turns. Only explicitly request `einherjar wrap-up <ref>` for a named agent whose own memory should be saved. A Claude Code worker stays open; `/close-worker` saves a named agent's memory and closes it. Anonymous spawn has no presumed fleet memory and must not be wrapped up as an identity. Completion delivery depends on the invoking platform session remaining available; do not promise a notification survives its closure.
