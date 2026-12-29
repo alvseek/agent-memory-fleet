@@ -54,4 +54,4 @@ There is a second constraint. On OpenCode, an MCP prompt is exposed as a command
 
 ---
 
-**Full context**: [High Wizard plan](../../plans/2026-10-20-agent-memory-fleet-fleet-delivery.md)
+**Full context**: [High Wizard plan](../../plans/completed/2026-10-20-agent-memory-fleet-fleet-delivery.md)

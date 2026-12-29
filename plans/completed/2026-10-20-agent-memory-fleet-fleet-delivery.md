@@ -49,9 +49,9 @@
 Deliver **Einherjar**: the fleet's served layer and hosted registry, plus the CLI that runs a consult on either supported harness. Procedures arrive over MCP, sessions record themselves centrally, a registry outage never blocks a consult, and nothing depends on an installed markdown layer or a checked-out memory store.
 
 ### **Related Documents**
-- [ADR-001: The fleet transport contract](../docs/adr/2026-10-21-fleet-transport-contract.md) - Why a session ref and a fleet identity are separate facts, and where execution lives
-- [ADR-002: The fleet data boundary](../docs/adr/2026-10-21-fleet-data-boundary.md) - Why the roster stays in the memory store and sessions live in Einherjar
-- [ADR-003: The fleet layer is served, not installed](../docs/adr/2026-10-21-fleet-served-layer.md) - Why the procedures arrive over MCP and the installed form is retired
+- [ADR-001: The fleet transport contract](../../docs/adr/2026-10-21-fleet-transport-contract.md) - Why a session ref and a fleet identity are separate facts, and where execution lives
+- [ADR-002: The fleet data boundary](../../docs/adr/2026-10-21-fleet-data-boundary.md) - Why the roster stays in the memory store and sessions live in Einherjar
+- [ADR-003: The fleet layer is served, not installed](../../docs/adr/2026-10-21-fleet-served-layer.md) - Why the procedures arrive over MCP and the installed form is retired
 
 ### **SUCCESS CRITERIA**
 - [ ] `setup-fleet` and `load-fleet` read and write one Munnin `knowledge` record; no file form exists, and the overlay's roster pointer fires in the project.
@@ -317,7 +317,7 @@ sequenceDiagram
 
 ### ADR Output
 
-- **ADR File**: [ADR-001: The fleet transport contract](../docs/adr/2026-10-21-fleet-transport-contract.md) · [ADR-002: The fleet data boundary](../docs/adr/2026-10-21-fleet-data-boundary.md) · [ADR-003: The fleet layer is served, not installed](../docs/adr/2026-10-21-fleet-served-layer.md)
+- **ADR File**: [ADR-001: The fleet transport contract](../../docs/adr/2026-10-21-fleet-transport-contract.md) · [ADR-002: The fleet data boundary](../../docs/adr/2026-10-21-fleet-data-boundary.md) · [ADR-003: The fleet layer is served, not installed](../../docs/adr/2026-10-21-fleet-served-layer.md)
 - **Decision Summary**: The fleet's procedures, templates, roster and sessions all live behind services: procedures and templates served by Einherjar, the roster in the memory store, sessions in Einherjar's own table.
 
 ---

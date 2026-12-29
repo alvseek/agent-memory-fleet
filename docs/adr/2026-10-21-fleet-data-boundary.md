@@ -54,4 +54,4 @@ The roster is written by the agent through Munnin as a `knowledge` record carryi
 
 ---
 
-**Full context**: [High Wizard plan](../../plans/2026-10-20-agent-memory-fleet-fleet-delivery.md)
+**Full context**: [High Wizard plan](../../plans/completed/2026-10-20-agent-memory-fleet-fleet-delivery.md)
